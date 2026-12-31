@@ -24,7 +24,7 @@ npm run demo
 
 ## Uygulamaya ekle
 
-MIT lisans metniyle birlikte [src/index.js](src/index.js) dosyasını ES modülü kullanan projene kopyala. İstersen `npm install github:CenkSolac/nexus-sync#v0.3.0` ile GitHub üzerinden kurup `@cenksolac/nexus-sync` paketinden içe aktar.
+MIT lisans metniyle birlikte [src/index.js](src/index.js) dosyasını ES modülü kullanan projene kopyala. İstersen `npm install github:CenkSolac/nexus-sync#v0.3.1` ile GitHub üzerinden kurup `@cenksolac/nexus-sync` paketinden içe aktar.
 
 ```js
 import {snapshot, merge, parse, journal} from './src/index.js'

@@ -25,7 +25,7 @@ Open [the local demo](http://127.0.0.1:4173). It simulates two devices in a sing
 
 ## Use the library
 
-Copy [src/index.js](src/index.js) into an ES module project with the MIT notice, or install directly from GitHub with `npm install github:CenkSolac/nexus-sync#v0.3.0` and import from `@cenksolac/nexus-sync`.
+Copy [src/index.js](src/index.js) into an ES module project with the MIT notice, or install directly from GitHub with `npm install github:CenkSolac/nexus-sync#v0.3.1` and import from `@cenksolac/nexus-sync`.
 
 ```js
 import {snapshot, parse, merge, journal} from './src/index.js'

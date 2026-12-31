@@ -1,6 +1,6 @@
 {
   "name": "@cenksolac/nexus-sync",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Three-way offline sync for flat JSON records in JavaScript",
   "homepage": "https://cenksolac.com/nexus-sync/",
   "keywords": ["offline-first", "three-way-merge", "json", "synchronization", "local-first"],
@@ -10,7 +10,10 @@
   "exports": "./src/index.js",
   "files": [
     "src",
-    "demo/banner.svg",
+    "demo",
+    "examples",
+    "test",
+    "CONTRIBUTING.md",
     "README.tr.md"
   ],
   "scripts": {
