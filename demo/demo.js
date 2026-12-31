@@ -12,6 +12,28 @@ if (tr) {
   $('language').href = './'
   $('language').textContent = 'English'
 }
+const params = new URLSearchParams(location.search)
+let conflict = params.get('example') === 'conflict'
+function exampleLink(turkish) {
+  const url = new URL('https://cenksolac.com/nexus-sync/')
+  if (turkish) url.searchParams.set('lang','tr')
+  if (conflict) url.searchParams.set('example','conflict')
+  return url
+}
+$('copy').onclick = async () => {
+  const url = exampleLink(tr).href
+  try {
+    await navigator.clipboard.writeText(url)
+    $('copied').textContent = t('Link copied without your edits.', 'Bağlantı düzenlemelerin olmadan kopyalandı.')
+  } catch {
+    $('copied').textContent = url
+  }
+}
+$('scenario').onclick = () => {
+  conflict = !conflict
+  history.replaceState(null, '', exampleLink(tr).search || location.pathname)
+  reset()
+}
 let store
 
 function show() {
@@ -24,13 +46,20 @@ function show() {
 }
 
 function reset() {
+  $('copied').textContent = ''
+  $('language').href = exampleLink(!tr).search || './'
+  $('scenario').textContent = conflict
+    ? t('Load independent edits', 'Bağımsız değişiklikleri aç')
+    : t('Load conflict example', 'Çakışma örneğini aç')
   const memory = new Map()
   store = journal({getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},'state')
   store.save(task(t('Plan a hike','Yürüyüş planla'),false))
   show()
   $('left').value=t('Plan a coastal hike','Sahilde yürüyüş planla')
-  $('rightDone').checked=true
+  $('rightDone').checked=!conflict
+  if (conflict) $('right').value=t('Plan a forest hike','Ormanda yürüyüş planla')
   $('restore').disabled=true
+  if (conflict) return sync()
   $('status').textContent=t('Desktop changed the title. Phone completed the task.','Bilgisayar başlığı değiştirdi. Telefon görevi tamamladı.')
 }
 

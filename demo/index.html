@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="./logo.svg"><meta name="description" content="Try three-way JSON merges, resolve conflicts and measure incremental updates in your browser. Zero dependencies.">
+<meta property="og:title" content="Nexus Sync · What happens when two offline edits collide?">
+<meta property="og:description" content="Try two devices in one tab. Merge independent edits, resolve a title conflict and compare JSON payloads.">
+<meta property="og:type" content="website">
 <title>Nexus Sync · Offline demo</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;padding:6vh 20px;background:#0c1421;color:#edf2fc;font:16px/1.55 system-ui}h1{letter-spacing:-.05em;margin:0;font-size:clamp(34px,6vw,56px)}p{color:#b4c5da}
@@ -29,6 +32,9 @@ h1{display:flex;align-items:center;gap:14px}h1:after{content:"";height:5px;flex:
 <small><span data-tr="ÇEVRİMDIŞI DEMO · 01">OFFLINE DEMO &nbsp; / &nbsp; 01</span></small>
 <h1>Nexus Sync</h1>
 <p><span data-tr="İki sanal cihaz aynı görevi paylaşır. Bir kopyayı düzenleyip birleştir veya iki cihaza farklı başlıklar yaz.">Two simulated devices share one task. Edit either copy, then merge. Try changing both titles to different values.</span></p>
+<div><button id="scenario" data-tr="Çakışma örneğini aç">Load conflict example</button>
+<button id="copy" data-tr="Örnek bağlantısını kopyala">Copy example link</button>
+<span role="status" id="copied" style="overflow-wrap:anywhere"></span></div>
 <strong id="base"></strong>
 <section>
 <article><h2><span data-tr="Bilgisayar">Desktop</span></h2><label><span data-tr="Görev adı">Task title</span><input id="left" type="text" maxlength="120"></label><label><input id="leftDone" type="checkbox"><span data-tr=" Tamamlandı"> Completed</span></label></article>
@@ -52,7 +58,7 @@ h1{display:flex;align-items:center;gap:14px}h1:after{content:"";height:5px;flex:
 <button id="valid"><span data-tr="Ortak kopyaya uygula">Apply to shared copy</span></button><button id="stale"><span data-tr="Eski kopyada dene">Try a stale copy</span></button>
 <output id="verify" aria-live="polite"></output>
 </div>
-<footer><a href="https://github.com/CenkSolac/nexus-sync/issues/new/choose" data-tr="Geri bildirim gönder">Give feedback</a><a href="https://github.com/CenkSolac/nexus-sync/labels/good%20first%20issue" data-tr="İlk katkını yap">Start contributing</a><a href="https://github.com/CenkSolac/nexus-sync/stargazers">★ GitHub</a></footer>
+<footer><a href="https://github.com/CenkSolac/nexus-sync/discussions/3" data-tr="Tartışmaya katıl">Join the discussion</a><a href="https://github.com/CenkSolac/nexus-sync/issues/new/choose" data-tr="Geri bildirim gönder">Give feedback</a><a href="https://github.com/CenkSolac/nexus-sync/labels/good%20first%20issue" data-tr="İlk katkını yap">Start contributing</a><a href="https://github.com/CenkSolac/nexus-sync">★ GitHub</a></footer>
 </main>
 <script type="module" src="./demo.js"></script>
 </html>
