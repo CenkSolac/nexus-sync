@@ -155,3 +155,30 @@ export async function applyPatch(base, patch) {
   if (await fingerprint(result) !== target) throw new Error('Patch result mismatch')
   return result
 }
+
+// Advertise only the last acknowledged state, excluding pending edits.
+export function revision(value) {
+  return fingerprint(checked(value))
+}
+
+// Keep one publisher per authorization boundary. A miss is always recoverable.
+export function createPublisher({capacity = 4} = {}) {
+  if (!Number.isSafeInteger(capacity) || capacity < 1) throw new RangeError('Invalid capacity')
+  const recent = new Map()
+  const size = value => new TextEncoder().encode(JSON.stringify(value)).length
+  return async function publish(value, known) {
+    const next = checked(value)
+    const base = recent.get(known)
+    const target = await fingerprint(next)
+    recent.delete(target)
+    recent.set(target, next)
+    if (recent.size > capacity) recent.delete(recent.keys().next().value)
+
+    if (base && base.space === next.space) {
+      const patch = await createPatch(base, next)
+      if (size(patch) < size(next)) return {patch}
+    }
+    // Never expose the cached copy to callers.
+    return {snapshot: checked(next)}
+  }
+}

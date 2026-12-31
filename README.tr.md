@@ -20,7 +20,7 @@ npm run demo
 
 ## Uygulamaya ekle
 
-MIT lisans metniyle birlikte [src/index.js](src/index.js) dosyasını ES modülü kullanan projene kopyala. İstersen `npm install github:CenkSolac/nexus-sync#v0.2.0` ile GitHub üzerinden kurup `@cenksolac/nexus-sync` paketinden içe aktar.
+MIT lisans metniyle birlikte [src/index.js](src/index.js) dosyasını ES modülü kullanan projene kopyala. İstersen `npm install github:CenkSolac/nexus-sync#v0.3.0` ile GitHub üzerinden kurup `@cenksolac/nexus-sync` paketinden içe aktar.
 
 ```js
 import {snapshot, merge, parse, journal} from './src/index.js'
@@ -75,3 +75,7 @@ yedek.restore()
 Sürüm 1 düz JSON kayıtlarını destekler. Her satırın benzersiz ve boş olmayan bir metin kimliği (id) olmalı. Diğer alanlar metin, sonlu sayı, mantıksal değer veya null olabilir. Sonuçlar kimliğe göre sıralanır. İç içe nesneler ve diziler desteklenmez.
 
 Hata bildirirken kişisel verileri çıkarıp örnek kayıtlar paylaş. Kod değişikliklerinde [testleri](test/sync.test.js) çalıştır.
+
+## Cihazlar arasında artımlı aktarım
+
+[Örnek](examples/publish.js) için `node examples/publish.js` çalıştır. Alıcı, son onaylanan kopyanın `await revision(base)` değerini yollar. Her yetki alanı için ayrı bir `createPublisher({capacity: 4})` oluştur ve istekler arasında sakla. `await publish(next, revisionId)` yalnızca daha küçükse `{patch}` döndürür. İlk bağlantıda, bellekten silinen sürümlerde veya yeniden başlatmada `{snapshot}` döner. Yama için `await applyPatch(base, patch)` kullan. Doğrulama başarısızsa yerel değişiklikleri koru ve tam kopya iste. Kimlik doğrulama ve güvenli bağlantı uygulamanın sorumluluğundadır.

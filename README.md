@@ -21,7 +21,7 @@ Open [the local demo](http://127.0.0.1:4173). It simulates two devices in a sing
 
 ## Use the library
 
-Copy [src/index.js](src/index.js) into an ES module project with the MIT notice, or install directly from GitHub with `npm install github:CenkSolac/nexus-sync#v0.2.0` and import from `@cenksolac/nexus-sync`.
+Copy [src/index.js](src/index.js) into an ES module project with the MIT notice, or install directly from GitHub with `npm install github:CenkSolac/nexus-sync#v0.3.0` and import from `@cenksolac/nexus-sync`.
 
 ```js
 import {snapshot, parse, merge, journal} from './src/index.js'
@@ -96,3 +96,7 @@ Tests cover 5,000 records, field removal, simultaneous changes, duplicate writes
 ## Contributing
 
 Open an issue with synthetic base, local and remote snapshots and the expected result. Never include private user data or credentials. Run `npm test` and include a regression test with fixes.
+
+## Incremental delivery between peers
+
+Run [the example](examples/publish.js) with `node examples/publish.js`. Send `await revision(base)` for the last acknowledged state. Keep a separate `createPublisher({capacity: 4})` per authorization boundary across requests. `await publish(next, revisionId)` returns `{patch}` only when smaller in UTF-8. First contact, eviction or restart returns `{snapshot}`. Use `await applyPatch(base, patch)` before saving. On validation failure retain pending edits and request a full copy. Authenticate peers and protect the transport separately.
