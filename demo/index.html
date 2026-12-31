@@ -9,6 +9,16 @@ small{color:#70e2c0;letter-spacing:.12em;font-weight:700}section{display:grid;gr
 article,output{display:block;background:#152238;border:1px solid #324563;padding:20px;border-radius:16px}h2{margin:0 0 14px;font-size:19px}
 input,button{font:inherit;border-radius:9px;padding:10px}input[type=text]{display:block;background:#0b1526;color:inherit;width:100%;border:1px solid #536886;margin:5px 0 14px}input[type=checkbox]{accent-color:#70e2c0;width:17px;height:17px}
 button{background:#233a55;color:inherit;border:0;cursor:pointer;margin:0 6px 8px 0;font-weight:600}#merge{background:#70e2c0;color:#0b2130}button:disabled{opacity:.5}output{margin-top:14px;overflow-wrap:anywhere}strong{color:#70e2c0}
+.transfer{margin:28px 0 12px;padding-top:24px;border-top:1px solid #324563}
+.transfer h2{margin:6px 0 8px}
+.transfer label{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+select{background:#152238;color:#fff;border:1px solid #536886;border-radius:8px;font:inherit;padding:7px}
+meter{width:100%;height:24px;display:block;margin:4px 0 12px}
+meter::-webkit-meter-bar{background:#31415b;border:none}
+meter::-webkit-meter-optimum-value{background:#70e2c0}
+#full::-webkit-meter-optimum-value{background:#9db4ff}
+#metrics{margin:16px 0}
+#verify[data-state=blocked]{color:#ffd29b}
 </style>
 <main>
 <small>OFFLINE DEMO &nbsp; / &nbsp; 01</small>
@@ -22,6 +32,21 @@ button{background:#233a55;color:inherit;border:0;cursor:pointer;margin:0 6px 8px
 <button id="merge">Merge changes</button><button id="restore" disabled>Restore previous</button><button id="reset">Reset example</button>
 <output id="status" aria-live="polite"></output>
 <p>This simulation keeps one backup in memory. Reload to discard all changes.</p>
+<div class="transfer">
+<small>PATCH LAB &nbsp; / &nbsp; 02</small>
+<h2>Send one change</h2>
+<p>A phone completes one task. Compare the UTF-8 JSON payloads, then try applying the change to a different starting copy.</p>
+<label>Number of tasks<select id="size"><option>1</option><option>100</option><option selected>1000</option><option>5000</option></select></label>
+<div id="metrics">
+<label for="full">Full snapshot <span id="fullBytes"></span></label>
+<meter id="full"></meter>
+<label for="delta">Patch <span id="patchBytes"></span></label>
+<meter id="delta"></meter>
+<strong id="saving"></strong>
+</div>
+<button id="valid">Apply to shared copy</button><button id="stale">Try a stale copy</button>
+<output id="verify" aria-live="polite"></output>
+</div>
 </main>
 <script type="module" src="/demo.js"></script>
 </html>

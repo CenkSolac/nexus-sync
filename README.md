@@ -21,7 +21,7 @@ Open [the local demo](http://127.0.0.1:4173). It simulates two devices in a sing
 
 ## Use the library
 
-Copy [src/index.js](src/index.js) into an ES module project with the MIT notice, or install directly from GitHub with `npm install github:CenkSolac/nexus-sync#v0.1.0` and import from `@cenksolac/nexus-sync`.
+Copy [src/index.js](src/index.js) into an ES module project with the MIT notice, or install directly from GitHub with `npm install github:CenkSolac/nexus-sync#v0.2.0` and import from `@cenksolac/nexus-sync`.
 
 ```js
 import {snapshot, parse, merge, journal} from './src/index.js'
@@ -36,10 +36,30 @@ const result = merge(base, desktop, received)
 ```
 
 1. Keep the last snapshot acknowledged by both devices as the common base. Assign stable, unique string IDs before editing.
-2. Exchange complete snapshots through a transport you control. Authenticate the peer, limit payload size and check that both peers agreed on the same base revision. The space name only prevents accidental mixing.
+2. Exchange complete snapshots or patches through a transport you control. Authenticate the peer, limit payload size and check that both peers agreed on the same base revision. The space name only prevents accidental mixing.
 3. Merge once on a coordinator. Save and distribute the same accepted result to both peers. Advance the shared base only after both acknowledge it. Keep edits made during exchange for the next round.
 
 Missing records or fields mean deletion. A filtered or partial list is unsafe as input. The library has no networking, identity, encryption, revision negotiation or background service.
+
+### Send only changed records (v0.2)
+
+Run `npm run demo` and try **Patch Lab**. In the included 1,000-task example one update takes 246 bytes compared with 44,820 bytes for the full snapshot (uncompressed UTF-8 JSON, excluding transport headers). A small snapshot can be cheaper than a patch.
+
+```js
+import {createPatch, applyPatch} from './src/index.js'
+
+// Sender and receiver each keep an identical copy of base.
+const wire = JSON.stringify(await createPatch(base, phone))
+const reconstructed = await applyPatch(base, JSON.parse(wire))
+const merged = merge(base, desktop, reconstructed)
+```
+
+The [runnable example](examples/patch.js) uses Node.js 22+. Modern browsers require Web Crypto in a secure context such as HTTPS or localhost. The original merge API stays synchronous.
+
+- Pass **complete** snapshots to createPatch. Missing rows become explicit deletions. The patch carries full new or changed rows in `upsert` and deleted IDs in `remove`.
+- Apply to the agreed base, keeping unsent local edits separate. The receiver verifies the source and reconstructed target against SHA-256 fingerprints of the canonical JSON. Out-of-order or repeated changed patches fail when the base has advanced.
+- On failure, keep both copies and recover the last common snapshot. Never silently replace local edits. Payloads are plaintext and fingerprints do not authenticate senders. Use an authenticated channel.
+- Both peers still process full snapshots in memory. Only transferred bytes are reduced. This API does not track acknowledgements or retrieve missing revisions.
 
 ### Conflict handling
 

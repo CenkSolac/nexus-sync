@@ -106,3 +106,52 @@ export function journal(storage, key) {
     }
   }
 }
+
+// Fingerprints compare canonical snapshots. The transport authenticates peers.
+async function fingerprint(copy) {
+  if (!globalThis.crypto?.subtle) throw new Error('Web Crypto requires a secure context')
+  const bytes = new TextEncoder().encode(JSON.stringify(copy))
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('')
+}
+
+export async function createPatch(base, next) {
+  const from = checked(base)
+  const to = checked(next)
+  if (from.space !== to.space) throw new Error('Different spaces')
+  const remaining = new Map(from.records.map(row => [row.id, row]))
+  const upsert = []
+  for (const row of to.records) {
+    if (!equal(remaining.get(row.id), row)) upsert.push(row)
+    remaining.delete(row.id)
+  }
+  const [source, target] = await Promise.all([fingerprint(from), fingerprint(to)])
+  return {version: 1, space: from.space, source, target, upsert, remove: [...remaining.keys()]}
+}
+
+const hash = text => typeof text === 'string' && /^[0-9a-f]{64}$/.test(text)
+
+export async function applyPatch(base, patch) {
+  const from = checked(base)
+  if (!object(patch) || Object.keys(patch).length !== 6 ||
+      !['remove','source','space','target','upsert','version'].every(k => Object.hasOwn(patch,k)) ||
+      patch.version !== 1 || !hash(patch.source) || !hash(patch.target) ||
+      !Array.isArray(patch.upsert) || !Array.isArray(patch.remove)) throw new TypeError('Invalid patch')
+  if (from.space !== patch.space) throw new Error('Different spaces')
+
+  // Copy caller-owned data before the first await.
+  const {source, target} = patch
+  const changes = snapshot(from.space, patch.upsert).records
+  const removed = new Set(patch.remove)
+  if (removed.size !== patch.remove.length || changes.some(row => removed.has(row.id)))
+    throw new TypeError('Duplicate or overlapping patch IDs')
+  const rows = new Map(from.records.map(row => [row.id, row]))
+  if (await fingerprint(from) !== source) throw new Error('Patch base mismatch')
+  for (const id of removed) {
+    if (!name(id) || !rows.delete(id)) throw new TypeError('Invalid removal')
+  }
+  for (const row of changes) rows.set(row.id, row)
+  const result = snapshot(from.space, [...rows.values()])
+  if (await fingerprint(result) !== target) throw new Error('Patch result mismatch')
+  return result
+}

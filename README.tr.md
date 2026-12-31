@@ -20,7 +20,7 @@ npm run demo
 
 ## Uygulamaya ekle
 
-MIT lisans metniyle birlikte [src/index.js](src/index.js) dosyasını ES modülü kullanan projene kopyala. İstersen `npm install github:CenkSolac/nexus-sync#v0.1.0` ile GitHub üzerinden kurup `@cenksolac/nexus-sync` paketinden içe aktar.
+MIT lisans metniyle birlikte [src/index.js](src/index.js) dosyasını ES modülü kullanan projene kopyala. İstersen `npm install github:CenkSolac/nexus-sync#v0.2.0` ile GitHub üzerinden kurup `@cenksolac/nexus-sync` paketinden içe aktar.
 
 ```js
 import {snapshot, merge, parse, journal} from './src/index.js'
@@ -34,6 +34,25 @@ console.log(sonuc.snapshot.records) // Tren bileti al · bitti true
 ```
 
 Her cihazın onayladığı son ortak kaydı sakla. Her iki taraftan da eksiksiz liste al. Eksik satır ve alanlar silinmiş sayılır. Filtrelenmiş listeleri girdi olarak kullanma. Aktarım, kullanıcı doğrulama, şifreleme, boyut sınırı ve ortak sürümü doğrulama uygulamanın sorumluluğundadır. Çalışma alanı adı yetki sağlamaz. Birleştirmeyi tek noktada yapıp sonucu iki tarafa gönder. İki cihaz da onaylayınca ortak kaydı güncelle. Bu sırada yapılan yeni düzenlemeleri sonraki tur için sakla.
+
+## Yalnızca değişen kayıtları gönderme (v0.2)
+
+`npm run demo` komutuyla **Patch Lab** bölümünü aç. 1.000 görevlik örnekte bir görev tamamlandığında sıkıştırılmamış JSON boyutu 44.820 bayttan 246 bayta iner. Küçük listelerde tam kayıt daha az yer kaplayabilir.
+
+```js
+import {createPatch, applyPatch} from './src/index.js'
+
+const paket = JSON.stringify(await createPatch(ortak, telefon))
+const uzak = await applyPatch(ortak, JSON.parse(paket))
+const birlesik = merge(ortak, pc, uzak)
+```
+
+[Çalıştırılabilir örnek](examples/patch.js) için Node.js 22 veya 24 kullan. Tarayıcıda Web Crypto için HTTPS veya localhost gerekir.
+
+- Paketi oluştururken iki tam liste ver. Eksik satırlar silme işlemi sayılır. Yeni veya değişen satırlar bütünüyle `upsert` içinde, silinen kimlikler `remove` içinde taşınır.
+- Paketi ortak başlangıç kaydına uygula. Bilgisayardaki güncel düzenlemeleri ayrı tut. Başlangıç ve sonuç için SHA-256 değerleri denetlenir. Araya başka bir sürüm girdiyse eski paket reddedilir.
+- Hata durumunda iki kopyayı da sakla ve ortak sürümü yeniden bul. Paket şifresizdir. Özet değerleri gönderenin kimliğini doğrulamaz. Kimliği doğrulanmış bir aktarım kanalı kullan.
+- Her iki cihaz da tam kayıtları bellekte işler. Kazanç aktarılan veri miktarındadır. Onay takibi ve eksik sürümleri getirme uygulamanın görevidir.
 
 ## Çakışmalar ve geri alma
 
