@@ -9,6 +9,10 @@
 
 Merge offline edits to flat JSON records in Node.js, a browser or a modern Android WebView. A desktop can rename a task while a phone marks it complete. Both edits survive. When two users rename the same task differently, the caller decides which title to keep.
 
+## Windows and Android preview
+
+[Client setup and source](apps/README.md) · These apps use a dedicated shared folder and one-time pairing on a local network. The browser example below is a simulation. The npm package contains the JavaScript library and examples.
+
 ## Try it
 
 With Node.js 22 or 24, run these commands in order. No dependency installation is needed.

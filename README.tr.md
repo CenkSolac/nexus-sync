@@ -8,6 +8,10 @@
 
 Nexus Sync, çevrimdışı düzenlenen JSON kayıtlarını ortak bir başlangıç sürümüne göre birleştirir. Bilgisayarda görev adını değiştirip telefonda aynı görevi tamamlarsan iki değişiklik de korunur. İki cihaz farklı adlar seçerse hangi adın kalacağına sen karar verirsin.
 
+## Windows ve Android ön sürümü
+
+[Uygulamaların kurulumu ve kullanımı](apps/README.md) · Yerel ağda cihazları eşleştirerek dosya aktarabilirsin. Aşağıdaki tarayıcı demosu iki cihazı aynı sekmede canlandırır. npm paketi JavaScript kütüphanesini ve örnekleri içerir.
+
 ## Demoyu çalıştır
 
 Node.js 22 veya 24 ile aşağıdaki komutları sırayla çalıştır. Ek paket kurman gerekmez.
