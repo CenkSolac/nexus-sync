@@ -1,0 +1,108 @@
+// The last acknowledged snapshot is the common ancestor. A device clock
+// never decides which edit wins.
+const reserved = new Set(['__proto__', 'constructor', 'prototype'])
+const object = x => x !== null && typeof x === 'object' &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(x))
+const name = x => typeof x === 'string' && x.trim().length > 0
+const scalar = x => x === null || ['string', 'boolean'].includes(typeof x) || Number.isFinite(x)
+const keys = (...rows) => [...new Set(rows.flatMap(row => Object.keys(row)))].sort()
+const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+export function snapshot(space, records = []) {
+  if (!name(space) || !Array.isArray(records)) throw new TypeError('Invalid space or records')
+  const rows = new Map()
+  for (const row of records) {
+    if (!object(row) || !Object.hasOwn(row, 'id') || !name(row.id) || rows.has(row.id))
+      throw new TypeError('Expected a unique nonempty string id')
+    const copy = {}
+    for (const field of Object.keys(row).sort()) {
+      if (!name(field) || reserved.has(field) || !scalar(row[field]))
+        throw new TypeError('Expected safe field names and flat JSON values')
+      copy[field] = row[field]
+    }
+    rows.set(row.id, copy)
+  }
+  return {version: 1, space, records: [...rows.keys()].sort().map(id => rows.get(id))}
+}
+
+function checked(value) {
+  if (!object(value) || value.version !== 1 || !Array.isArray(value.records) ||
+      Object.keys(value).length !== 3) throw new TypeError('Invalid snapshot')
+  return snapshot(value.space, value.records)
+}
+
+export function parse(json) {
+  return checked(JSON.parse(json))
+}
+
+export function merge(base, local, remote, resolve) {
+  const copies = [base, local, remote].map(checked)
+  const space = copies[0].space
+  if (copies.some(s => s.space !== space)) throw new Error('Different spaces')
+  const maps = copies.map(s => new Map(s.records.map(r => [r.id, r])))
+  const ids = new Set(copies.flatMap(s => s.records.map(r => r.id)))
+  const conflicts = []
+  const records = []
+
+  function choose(id, field, [before, left, right]) {
+    if (equal(left, right) || equal(before, right)) return left
+    if (equal(before, left)) return right
+    const conflict = {id, field, base: before, local: left, remote: right}
+    const side = resolve?.(conflict)
+    if (side === 'local') return left
+    if (side === 'remote') return right
+    if (side !== undefined) throw new TypeError('Choose local or remote')
+    conflicts.push(conflict)
+  }
+
+  for (const id of [...ids].sort()) {
+    const rows = maps.map(m => m.get(id))
+    if (rows.includes(undefined)) {
+      // Competing creations and delete/edit conflicts require a whole-row decision.
+      const winner = choose(id, null, rows)
+      if (winner !== undefined) records.push(winner)
+      continue
+    }
+    const record = {id}
+    for (const field of keys(...rows)) {
+      if (field === 'id') continue
+      const value = choose(id, field, rows.map(row => Object.hasOwn(row, field) ? row[field] : undefined))
+      if (value !== undefined) record[field] = value
+    }
+    records.push(record)
+  }
+  return {snapshot: conflicts.length ? null : snapshot(space, records), conflicts}
+}
+
+// One key and one write per save. Storage must provide synchronous
+// getItem/setItem, atomic replacement and one writer per key.
+export function journal(storage, key) {
+  if (!name(key)) throw new TypeError('Missing storage key')
+  function read() {
+    const text = storage.getItem(key)
+    if (text === null) return null
+    const data = JSON.parse(text)
+    const current = checked(data.current)
+    const previous = data.previous === null ? null : checked(data.previous)
+    if (previous && previous.space !== current.space) throw new Error('Different spaces')
+    return {current, previous}
+  }
+  function write(current, previous) {
+    storage.setItem(key, JSON.stringify({current, previous}))
+    return current
+  }
+  return {
+    load: () => read()?.current ?? null,
+    save(value) {
+      const next = checked(value)
+      const current = read()?.current ?? null
+      if (current && current.space !== next.space) throw new Error('Different spaces')
+      return equal(current, next) ? current : write(next, current)
+    },
+    restore() {
+      const data = read()
+      if (!data?.previous) throw new Error('No previous snapshot')
+      return write(data.previous, data.current)
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus Sync · Offline demo</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;padding:6vh 20px;background:#0c1421;color:#edf2fc;font:16px/1.55 system-ui}h1{letter-spacing:-.05em;margin:0;font-size:clamp(34px,6vw,56px)}p{color:#b4c5da}
+small{color:#70e2c0;letter-spacing:.12em;font-weight:700}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:15px;margin:24px 0}
+article,output{display:block;background:#152238;border:1px solid #324563;padding:20px;border-radius:16px}h2{margin:0 0 14px;font-size:19px}
+input,button{font:inherit;border-radius:9px;padding:10px}input[type=text]{display:block;background:#0b1526;color:inherit;width:100%;border:1px solid #536886;margin:5px 0 14px}input[type=checkbox]{accent-color:#70e2c0;width:17px;height:17px}
+button{background:#233a55;color:inherit;border:0;cursor:pointer;margin:0 6px 8px 0;font-weight:600}#merge{background:#70e2c0;color:#0b2130}button:disabled{opacity:.5}output{margin-top:14px;overflow-wrap:anywhere}strong{color:#70e2c0}
+</style>
+<main>
+<small>OFFLINE DEMO &nbsp; / &nbsp; 01</small>
+<h1>Nexus Sync</h1>
+<p>Two simulated devices share one task. Edit either copy, then merge. Try changing both titles to different values.</p>
+<strong id="base"></strong>
+<section>
+<article><h2>Desktop</h2><label>Task title<input id="left" type="text" maxlength="120"></label><label><input id="leftDone" type="checkbox"> Completed</label></article>
+<article><h2>Phone</h2><label>Task title<input id="right" type="text" maxlength="120"></label><label><input id="rightDone" type="checkbox"> Completed</label></article>
+</section>
+<button id="merge">Merge changes</button><button id="restore" disabled>Restore previous</button><button id="reset">Reset example</button>
+<output id="status" aria-live="polite"></output>
+<p>This simulation keeps one backup in memory. Reload to discard all changes.</p>
+</main>
+<script type="module" src="/demo.js"></script>
+</html>

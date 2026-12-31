@@ -1,0 +1,21 @@
+{
+  "name": "@cenksolac/nexus-sync",
+  "version": "0.1.0",
+  "description": "Three-way offline sync for flat JSON records in JavaScript",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "README.tr.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node demo/server.js",
+    "example": "node examples/tasks.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CenkSolac/nexus-sync.git"
+  }
+}
