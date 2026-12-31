@@ -1,0 +1,24 @@
+{
+  "name": "nexus-sync-desktop",
+  "version": "0.4.0",
+  "description": "Local file sync for Windows and Android",
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node prepare.cjs && node --test checks.cjs",
+    "start": "node prepare.cjs && electron .",
+    "build": "node prepare.cjs && node package.cjs"
+  },
+  "keywords": [],
+  "author": "CenkSolac",
+  "license": "MIT",
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "selfsigned": "5.5.0"
+  },
+  "devDependencies": {
+    "electron": "45.3.0",
+    "pngjs": "7.0.0"
+  }
+}

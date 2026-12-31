@@ -1,0 +1,30 @@
+name: Device tests
+on:
+  workflow_dispatch:
+  push:
+    paths: ['apps/**', '.github/workflows/apps.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --prefix apps --ignore-scripts --no-audit && npm test --prefix apps
+      - run: cd apps/android && bash gradlew assembleDebug assembleDebugAndroidTest --max-workers=2
+      - name: Allow emulator access on this ephemeral runner
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disable-animations: true
+          script: bash apps/run-emulator.sh

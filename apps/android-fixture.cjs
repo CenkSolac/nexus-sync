@@ -1,0 +1,15 @@
+// Local emulator fixture. The invitation expires when the runner exits.
+const fs=require('node:fs')
+const path=require('node:path')
+const {hub}=require('./hub.cjs')
+;(async()=>{
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'test-sync-'))
+  const service=await hub(root,()=>['127.0.0.1'])
+  fs.writeFileSync(path.join(service.shared,'sample.txt'),'offline sample')
+  await service.scan()
+  service.auto(true)
+  await service.start('127.0.0.1')
+  const invite=JSON.parse((await service.pair()).text)
+  invite.url=invite.url.replace('127.0.0.1','10.0.2.2')
+  fs.writeFileSync('android/build/test-invite.json',JSON.stringify(invite))
+})()
