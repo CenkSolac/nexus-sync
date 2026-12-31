@@ -1,4 +1,8 @@
+![Nexus Sync](demo/banner.svg)
+
 # Nexus Sync
+
+**[Canlı demoyu aç](https://cenksolac.com/nexus-sync/?lang=tr)** · [Geri bildirim gönder](https://github.com/CenkSolac/nexus-sync/issues/new/choose) · [Katkıda bulun](CONTRIBUTING.md)
 
 [English](README.md) · [MIT lisansı](LICENSE)
 

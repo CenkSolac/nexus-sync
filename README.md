@@ -1,4 +1,8 @@
+![Nexus Sync](demo/banner.svg)
+
 # Nexus Sync
+
+**[Try the live demo](https://cenksolac.com/nexus-sync/)** · [Report an issue](https://github.com/CenkSolac/nexus-sync/issues/new/choose) · [First contribution](CONTRIBUTING.md)
 
 [![Tests](https://github.com/CenkSolac/nexus-sync/actions/workflows/test.yml/badge.svg)](https://github.com/CenkSolac/nexus-sync/actions/workflows/test.yml)
 [Türkçe](README.tr.md) · [MIT](LICENSE) · Zero runtime dependencies

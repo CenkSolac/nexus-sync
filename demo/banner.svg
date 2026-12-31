@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-label="Nexus Sync • offline JSON">
+<defs><linearGradient id="g"><stop stop-color="#101a30"/><stop offset="1" stop-color="#163247"/></linearGradient></defs>
+<rect width="960" height="220" rx="22" fill="url(#g)"/>
+<g font-family="system-ui,sans-serif" fill="white"><text x="46" y="110" font-size="62" font-weight="750" letter-spacing="-3">Nexus Sync</text><text x="50" y="155" fill="#70e2c0" font-size="19" letter-spacing="3">OFFLINE JSON  /  MIT</text></g>
+<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M493 110 C570 110 555 52 635 52 S710 110 802 110 H874" stroke="#70e2c0"/><path d="M493 110 C570 110 555 168 635 168 S710 110 802 110" stroke="#a9b9ff"/></g>
+<g fill="#12243b" stroke-width="5" stroke="#70e2c0"><circle cx="493" cy="110" r="11"/><circle cx="635" cy="52" r="11"/><circle cx="635" cy="168" r="11" stroke="#a9b9ff"/><circle cx="874" cy="110" r="23"/></g><path d="M863 110l8 8 14-17" fill="none" stroke="#70e2c0" stroke-width="5"/></svg>

@@ -3,11 +3,12 @@ import {readFile} from 'node:fs/promises'
 
 const files = new Map([
   ['/', ['index.html','text/html']],
+  ['/logo.svg',['logo.svg','image/svg+xml']],
   ['/demo.js',['demo.js','text/javascript']],
   ['/src/index.js',['../src/index.js','text/javascript']]
 ])
 createServer(async (request, response) => {
-  const entry = files.get(request.url)
+  const entry = files.get(request.url.split('?')[0])
   if (!entry || request.method !== 'GET') return response.writeHead(404).end()
   try {
     const body = await readFile(new URL(entry[0], import.meta.url))

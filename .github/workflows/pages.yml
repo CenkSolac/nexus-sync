@@ -1,0 +1,32 @@
+name: Demo
+on:
+  push:
+    branches: [main]
+    paths: ['demo/**', 'src/index.js', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm test
+      - run: |
+          mkdir -p site/src
+          cp demo/index.html demo/demo.js demo/logo.svg demo/banner.svg site/
+          cp src/index.js site/src/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

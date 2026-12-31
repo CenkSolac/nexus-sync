@@ -1,13 +1,22 @@
-import {snapshot, merge, journal, createPatch, applyPatch} from '../src/index.js'
+import {snapshot, merge, journal, createPatch, applyPatch} from './src/index.js'
 
 const $ = id => document.getElementById(id)
 const task = (title,done) => snapshot('demo',[{id:'trip',title,done}])
 const read = side => task($(side).value,$(side+'Done').checked)
+const tr = new URLSearchParams(location.search).get('lang') === 'tr'
+const t = (en, turkish) => tr ? turkish : en
+if (tr) {
+  document.documentElement.lang = 'tr'
+  document.title = 'Nexus Sync · Çevrimdışı demo'
+  for (const el of document.querySelectorAll('[data-tr]')) el.textContent = el.dataset.tr
+  $('language').href = './'
+  $('language').textContent = 'English'
+}
 let store
 
 function show() {
   const {title,done} = store.load().records[0]
-  $('base').textContent = 'Shared task · '+title+' · '+(done?'Completed':'Open')
+  $('base').textContent = t('Shared task · ','Ortak görev · ')+title+' · '+(done?t('Completed','Tamamlandı'):t('Open','Açık'))
   for (const side of ['left','right']) {
     $(side).value = title
     $(side+'Done').checked = done
@@ -17,12 +26,12 @@ function show() {
 function reset() {
   const memory = new Map()
   store = journal({getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},'state')
-  store.save(task('Plan a hike',false))
+  store.save(task(t('Plan a hike','Yürüyüş planla'),false))
   show()
-  $('left').value='Plan a coastal hike'
+  $('left').value=t('Plan a coastal hike','Sahilde yürüyüş planla')
   $('rightDone').checked=true
   $('restore').disabled=true
-  $('status').textContent='Desktop changed the title. Phone completed the task.'
+  $('status').textContent=t('Desktop changed the title. Phone completed the task.','Bilgisayar başlığı değiştirdi. Telefon görevi tamamladı.')
 }
 
 function sync(side) {
@@ -30,8 +39,8 @@ function sync(side) {
   const next = merge(before,read('left'),read('right'),()=>side)
   const status = $('status')
   if (!next.snapshot) {
-    status.textContent='Both titles changed. Choose a title to keep. '
-    for (const [label,value] of [['Desktop','local'],['Phone','remote']]) {
+    status.textContent=t('Both titles changed. Choose a title to keep. ','İki başlık da değişti. Hangisi kalsın? ')
+    for (const [label,value] of [[t('Desktop','Bilgisayar'),'local'],[t('Phone','Telefon'),'remote']]) {
       const button = document.createElement('button')
       button.textContent=label
       button.onclick=()=>sync(value)
@@ -44,13 +53,13 @@ function sync(side) {
     $('restore').disabled=false
   }
   show()
-  status.textContent='Both copies now match the shared task.'
+  status.textContent=t('Both copies now match the shared task.','İki kopya da ortak görevle eşleşiyor.')
 }
 
 $('restore').onclick=()=>{
   store.restore()
   show()
-  $('status').textContent='Restored. Select Restore previous again to switch back.'
+  $('status').textContent=t('Restored. Select Restore previous again to switch back.','Geri alındı. Son duruma dönmek için tekrar Geri al düğmesine bas.')
 }
 $('reset').onclick=reset
 $('merge').onclick=()=>sync()
@@ -73,19 +82,19 @@ async function compare(stale) {
     for (const bar of [$('full'),$('delta')]) bar.max = Math.max(full,delta)
     $('full').value = full
     $('delta').value = delta
-    $('fullBytes').textContent = full.toLocaleString('en-US')+' bytes'
-    $('patchBytes').textContent = delta.toLocaleString('en-US')+' bytes'
+    $('fullBytes').textContent = full.toLocaleString(tr ? 'tr-TR' : 'en-US')+t(' bytes',' bayt')
+    $('patchBytes').textContent = delta.toLocaleString(tr ? 'tr-TR' : 'en-US')+t(' bytes',' bayt')
     $('saving').textContent = delta < full
-      ? ((1-delta/full)*100).toFixed(1)+'% smaller with a patch'
-      : 'The full snapshot is smaller for this sample.'
+      ? ((1-delta/full)*100).toFixed(1)+t('% smaller with a patch','% daha küçük (yama)')
+      : t('The full snapshot is smaller for this sample.','Bu örnekte tam liste daha küçük.')
     if (stale) rows[0].title='Earlier revision'
     const copy = await applyPatch(snapshot('tasks',rows),patch)
     status.dataset.state='ok'
-    status.textContent='Applied · '+copy.records.length+' tasks, '+patch.upsert.length+' changed.'
+    status.textContent=tr ? `Uygulandı · ${copy.records.length} görev, ${patch.upsert.length} değişiklik.` : `Applied · ${copy.records.length} tasks, ${patch.upsert.length} changed.`
   } catch(error) {
     status.dataset.state='blocked'
     status.textContent = error.message==='Patch base mismatch'
-      ? 'Blocked · different starting snapshot. Keep both copies and recover the shared base.'
+      ? t('Blocked · different starting snapshot. Keep both copies and recover the shared base.','Engellendi · Başlangıç sürümü farklı. İki kopyayı da sakla ve ortak sürümü geri getir.')
       : error.message
   } finally {
     controls.forEach(control=>{ control.disabled=false })
