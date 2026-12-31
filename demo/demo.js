@@ -71,7 +71,7 @@ function sync(side) {
     status.textContent=t('Both titles changed. Choose a title to keep. ','İki başlık da değişti. Hangisi kalsın? ')
     for (const [label,value] of [[t('Desktop','Bilgisayar'),'local'],[t('Phone','Telefon'),'remote']]) {
       const button = document.createElement('button')
-      button.textContent=label
+      button.textContent=label+': “'+next.conflicts[0][value]+'”'
       button.onclick=()=>sync(value)
       status.append(button)
     }
@@ -83,6 +83,15 @@ function sync(side) {
   }
   show()
   status.textContent=t('Both copies now match the shared task.','İki kopya da ortak görevle eşleşiyor.')
+}
+
+// A choice must never resolve a different title than the one it displays.
+for (const side of ['left','right']) {
+  $(side).oninput=()=>{
+    if ($('status').querySelector('button')) {
+      $('status').textContent=t('Title edited. Merge changes again.', 'Başlık değişti. Tekrar birleştir.')
+    }
+  }
 }
 
 $('restore').onclick=()=>{
